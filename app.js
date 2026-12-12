@@ -1,9 +1,18 @@
 // ==========================================
-// JAMOA STUDIO — FULL APP.JS
+// JAMOA STUDIO — FULL APP.JS (CLEAN & SAFE)
 // ==========================================
 
-const GEMINI_API_KEY = localStorage.getItem("gemini_api_key") || prompt("Gemini API kalitini kiriting (bir marta saqlanadi):") || "";
-if (GEMINI_API_KEY) localStorage.setItem("gemini_api_key", GEMINI_API_KEY.trim());S
+function getGeminiApiKey() {
+  let key = (localStorage.getItem("gemini_api_key") || "").trim();
+  if (!key) {
+    const entered = prompt("Gemini API kalitini kiriting (AIza...):");
+    if (entered && entered.trim()) {
+      key = entered.trim();
+      localStorage.setItem("gemini_api_key", key);
+    }
+  }
+  return key;
+}
 
 const OFFICE_TEAM = [
   {
@@ -346,12 +355,17 @@ function buildFallbackReply(prompt, specialist) {
   }
 
   return {
-    text: `"${prompt}" bo'yicha qisqa fikr: shu mavzuni aniqroq yozsang, o'sha yo'nalishda to'liq yordam beraman.`,
+    text: `"${prompt}" bo'yicha qisqa fikr: API kalit kiritilmagan yoki tarmoq javob bermadi. Kalitni tekshirib qayta yozing.`,
     code: ""
   };
 }
 
 async function askRealBrain(prompt, specialist) {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return buildFallbackReply(prompt, specialist);
+  }
+
   const activeSkills = specialist
     ? findApplicableSkills(specialist.id, prompt)
     : skillList.filter((s) => s.scope === "global");
@@ -370,17 +384,16 @@ async function askRealBrain(prompt, specialist) {
     `So'rov: ${prompt}`;
 
   const controller = new AbortController();
-  const timerId = setTimeout(() => controller.abort(), 8000);
+  const timerId = setTimeout(() => controller.abort(), 9000);
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY.trim())}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         signal: controller.signal,
         headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY.trim()
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: fullPrompt }] }]
