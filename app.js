@@ -3,15 +3,7 @@
 // ==========================================
 
 function getGeminiApiKey() {
-  let key = (localStorage.getItem("gemini_api_key") || "").trim();
-  if (!key) {
-    const entered = prompt("Gemini API kalitini kiriting (AIza...):");
-    if (entered && entered.trim()) {
-      key = entered.trim();
-      localStorage.setItem("gemini_api_key", key);
-    }
-  }
-  return key;
+  return (localStorage.getItem("gemini_api_key") || "").trim();
 }
 
 const OFFICE_TEAM = [
